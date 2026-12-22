@@ -1,0 +1,32 @@
+# Swift Package Manager & build output
+.build/
+.swiftpm/
+dist/
+*.app/
+*.dSYM
+*.dSYM.zip
+*.o
+*.a
+*.dylib
+
+# Xcode (if opened in Xcode later)
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+DerivedData/
+*.xcuserstate
+
+# macOS metadata
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Editor / scratch files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
