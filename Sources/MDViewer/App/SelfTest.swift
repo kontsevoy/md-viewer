@@ -114,6 +114,32 @@ enum SelfTest {
         check(testDoc.windowControllers.first?.window != nil, "DocumentWindowController must have an NSWindow")
         testDoc.close()
 
+        // 7. Tab switching (⌘1..⌘9)
+        let tabWin1 = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 300), styleMask: [.titled], backing: .buffered, defer: false)
+        let tabWin2 = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 300), styleMask: [.titled], backing: .buffered, defer: false)
+        let tabWin3 = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 300), styleMask: [.titled], backing: .buffered, defer: false)
+        tabWin1.tabbingMode = .preferred
+        tabWin2.tabbingMode = .preferred
+        tabWin3.tabbingMode = .preferred
+        tabWin1.addTabbedWindow(tabWin2, ordered: .above)
+        tabWin2.addTabbedWindow(tabWin3, ordered: .above)
+        if let tabGroup = tabWin1.tabGroup {
+            check(tabGroup.windows.count == 3, "Expected 3 windows in tab group")
+            check(AppDelegate.selectTab(at: 0, in: tabGroup), "Should select tab 1")
+            check(tabGroup.selectedWindow === tabWin1, "Selected tab should be tab 1")
+            check(AppDelegate.selectTab(at: 2, in: tabGroup), "Should select tab 3")
+            check(tabGroup.selectedWindow === tabWin3, "Selected tab should be tab 3")
+            check(AppDelegate.selectTab(at: 1, in: tabGroup), "Should select tab 2")
+            check(tabGroup.selectedWindow === tabWin2, "Selected tab should be tab 2")
+            check(!AppDelegate.selectTab(at: 8, in: tabGroup), "Out-of-range tab index 8 should return false")
+            check(tabGroup.selectedWindow === tabWin2, "Out-of-range tab switch must leave current tab unchanged")
+        } else {
+            check(false, "Tabbed windows should have a non-nil tabGroup")
+        }
+        tabWin1.close()
+        tabWin2.close()
+        tabWin3.close()
+
         if failures.isEmpty {
             print("All MDViewer self-tests passed!")
             return true

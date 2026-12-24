@@ -64,7 +64,7 @@ Build **MDViewer**, a lightweight, native macOS desktop Markdown (`.md`) viewer 
 - **File menu:** Open… (`⌘O`), Open Recent (wired to `NSRecentDocumentsMenu` + Clear Menu), Close Window (`⌘W`), Reload File (`⌘R`), Print… (`⌘P`).
 - **Edit menu:** Copy (`⌘C`), Select All (`⌘A`), Find… (`⌘F`), Find Next (`⌘G`), Find Previous (`⇧⌘G`).
 - **View menu:** Zoom In (+10%) (`⌘+`), Zoom Out (−10%) (`⌘-`), Reset Zoom (100%) (`⌘0`), Enter Full Screen (`⌃⌘F`).
-- **Window menu:** Minimize (`⌘M`), Zoom, Bring All to Front (wired to `NSApp.windowsMenu`).
+- **Window menu:** Minimize (`⌘M`), Zoom, **Select Tab** submenu (`Tab 1` `⌘1` … `Tab 9` `⌘9` dynamically showing open tab titles, marking the active tab, and disabling out-of-range slots), Bring All to Front (wired to `NSApp.windowsMenu`).
 
 ### 3.4 Inline Find Bar (`⌘F`)
 - Hidden by default (0pt height) so it takes zero space until invoked.

@@ -41,5 +41,6 @@ To make Finder open all `.md` files automatically in MDViewer when clicked:
 | Find next / previous | `⌘G` / `⌘⇧G` |
 | Reload file | `⌘R` |
 | Print / Save as PDF | `⌘P` |
+| Switch to tab 1–9 | `⌘1` – `⌘9` |
 
 > Tip: Drop any `.md` file onto an open MDViewer window or the Dock icon to view it immediately.

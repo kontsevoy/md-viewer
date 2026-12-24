@@ -20,7 +20,7 @@ final class MarkdownDocumentController: NSDocumentController {
     }
 }
 
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     private var documentController: MarkdownDocumentController?
 
     func applicationWillFinishLaunching(_ notification: Notification) {
@@ -62,6 +62,48 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSDocumentController.shared.addDocument(placeholder)
         placeholder.makeWindowControllers()
         placeholder.showWindows()
+    }
+
+    // MARK: - Tab Switching (⌘1..⌘9)
+
+    @discardableResult
+    static func selectTab(at index: Int, in tabGroup: NSWindowTabGroup) -> Bool {
+        let tabs = tabGroup.windows
+        guard index >= 0, index < tabs.count else {
+            return false
+        }
+        let target = tabs[index]
+        tabGroup.selectedWindow = target
+        target.makeKeyAndOrderFront(nil)
+        return true
+    }
+
+    @objc func selectTab(_ sender: NSMenuItem) {
+        guard let activeWindow = NSApp.keyWindow ?? NSApp.mainWindow,
+              let tabGroup = activeWindow.tabGroup else {
+            return
+        }
+        Self.selectTab(at: sender.tag, in: tabGroup)
+    }
+
+    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        if menuItem.action == #selector(selectTab(_:)) {
+            let index = menuItem.tag
+            guard let activeWindow = NSApp.keyWindow ?? NSApp.mainWindow,
+                  let tabGroup = activeWindow.tabGroup,
+                  index >= 0,
+                  index < tabGroup.windows.count else {
+                menuItem.title = "Tab \(index + 1)"
+                menuItem.state = .off
+                return false
+            }
+            let tabWindow = tabGroup.windows[index]
+            let title = tabWindow.title
+            menuItem.title = title.isEmpty ? "Tab \(index + 1)" : "Tab \(index + 1) — \(title)"
+            menuItem.state = (tabGroup.selectedWindow === tabWindow) ? .on : .off
+            return true
+        }
+        return true
     }
 
     // MARK: - Default Handler Registration for Finder
@@ -196,6 +238,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let windowMenu = NSMenu(title: "Window")
         windowMenu.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
         windowMenu.addItem(withTitle: "Zoom", action: #selector(NSWindow.performZoom(_:)), keyEquivalent: "")
+        windowMenu.addItem(.separator())
+
+        let selectTabMenuItem = NSMenuItem(title: "Select Tab", action: nil, keyEquivalent: "")
+        let selectTabMenu = NSMenu(title: "Select Tab")
+        for tabIndex in 0..<9 {
+            let item = NSMenuItem(
+                title: "Tab \(tabIndex + 1)",
+                action: #selector(selectTab(_:)),
+                keyEquivalent: "\(tabIndex + 1)"
+            )
+            item.keyEquivalentModifierMask = [.command]
+            item.tag = tabIndex
+            item.target = self
+            selectTabMenu.addItem(item)
+        }
+        selectTabMenuItem.submenu = selectTabMenu
+        windowMenu.addItem(selectTabMenuItem)
+
         windowMenu.addItem(.separator())
         windowMenu.addItem(withTitle: "Bring All to Front", action: #selector(NSApplication.arrangeInFront(_:)), keyEquivalent: "")
         windowMenuItem.submenu = windowMenu
